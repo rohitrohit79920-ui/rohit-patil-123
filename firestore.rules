@@ -1,0 +1,219 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId && isValidId(userId);
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'vikaspatil202096@gmail.com'
+      );
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // Validation helper: UserPrivateProfile
+    function isValidUserPrivateProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isBoundedString(data.displayName, 1, 120)
+        && isBoundedString(data.email, 3, 254)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation helper: MedicinalPlant
+    function isValidMedicinalPlant(data, plantId) {
+      return data.keys().hasAll([
+          'id', 'commonName', 'scientificName', 'family', 'category',
+          'description', 'isPublished', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'commonName', 'scientificName', 'family', 'category',
+          'description', 'isPublished', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == plantId
+        && isBoundedString(data.commonName, 1, 120)
+        && isBoundedString(data.scientificName, 1, 160)
+        && isBoundedString(data.family, 1, 100)
+        && isBoundedString(data.category, 1, 80)
+        && isBoundedString(data.description, 1, 2500)
+        && data.isPublished is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation helper: FavoritePlant
+    function isValidFavoritePlant(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'plantKey', 'commonName', 'scientificName',
+          'family', 'category', 'imageRef', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'plantKey', 'commonName', 'scientificName',
+          'family', 'category', 'imageRef', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && isValidId(data.plantKey)
+        && isBoundedString(data.commonName, 1, 120)
+        && isBoundedString(data.scientificName, 1, 160)
+        && isBoundedString(data.family, 1, 100)
+        && isBoundedString(data.category, 1, 80)
+        && isBoundedString(data.imageRef, 0, 300)
+        && isBoundedString(data.notes, 0, 600)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation helper: PlantIdentificationRecord
+    function isValidIdentificationRecord(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'commonName', 'scientificName', 'family', 'confidence',
+          'confidenceScore', 'isUnclear', 'description', 'identifyingFeatures',
+          'medicinalParts', 'traditionalUses', 'phytochemicals',
+          'scientificEvidence', 'safetyWarnings', 'toxicity', 'habitat',
+          'regionalNames', 'conservationStatus', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'commonName', 'scientificName', 'family', 'confidence',
+          'confidenceScore', 'isUnclear', 'description', 'identifyingFeatures',
+          'medicinalParts', 'traditionalUses', 'phytochemicals',
+          'scientificEvidence', 'safetyWarnings', 'toxicity', 'habitat',
+          'regionalNames', 'conservationStatus', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && isBoundedString(data.commonName, 1, 140)
+        && isBoundedString(data.scientificName, 1, 160)
+        && isBoundedString(data.family, 1, 100)
+        && data.confidence in ['High', 'Moderate', 'Low', 'Unclear']
+        && data.confidenceScore is number
+        && data.confidenceScore >= 0
+        && data.confidenceScore <= 100
+        && data.isUnclear is bool
+        && isBoundedString(data.description, 1, 3000)
+        && isBoundedStringList(data.identifyingFeatures, 15)
+        && isBoundedStringList(data.medicinalParts, 12)
+        && isBoundedStringList(data.traditionalUses, 15)
+        && isBoundedStringList(data.phytochemicals, 20)
+        && isBoundedString(data.scientificEvidence, 0, 2500)
+        && isBoundedString(data.safetyWarnings, 0, 2000)
+        && isBoundedString(data.toxicity, 0, 1000)
+        && isBoundedString(data.habitat, 0, 1000)
+        && isBoundedStringList(data.regionalNames, 15)
+        && isBoundedString(data.conservationStatus, 0, 240)
+        && data.createdAt is timestamp;
+    }
+
+    // Curated botanical catalog
+    match /plants/{plantId} {
+      allow get: if isValidId(plantId) && existing().isPublished == true;
+      allow list: if existing().isPublished == true;
+      allow create: if isAdmin()
+        && isValidId(plantId)
+        && isValidMedicinalPlant(incoming(), plantId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(plantId)
+        && isValidMedicinalPlant(incoming(), plantId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'commonName', 'scientificName', 'family', 'category',
+          'description', 'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(plantId);
+    }
+
+    // User private profile (PII isolated)
+    match /users/{userId}/private/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId) && docId == 'profile';
+      allow create: if isOwner(userId)
+        && isValidId(docId)
+        && docId == 'profile'
+        && isValidUserPrivateProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(docId)
+        && docId == 'profile'
+        && isValidUserPrivateProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+    }
+
+    // User saved favorites
+    match /users/{userId}/favorites/{favoriteId} {
+      allow get: if isOwner(userId) && isValidId(favoriteId);
+      allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(favoriteId)
+        && isValidFavoritePlant(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(favoriteId)
+        && isValidFavoritePlant(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().plantKey == existing().plantKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(favoriteId);
+    }
+
+    // User plant identification history
+    match /users/{userId}/identifications/{identificationId} {
+      allow get: if isOwner(userId) && isValidId(identificationId);
+      allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && isValidId(identificationId)
+        && isValidIdentificationRecord(incoming(), userId)
+        && incoming().createdAt == request.time;
+      allow delete: if isOwner(userId) && isValidId(identificationId);
+    }
+  }
+}

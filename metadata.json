@@ -1,0 +1,6 @@
+{
+  "name": "HerbVision AI – Medicinal Plant Identifier",
+  "description": "AI-powered botanical identification, phytochemical profiling, and medicinal plant encyclopedia powered by Gemini Vision.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

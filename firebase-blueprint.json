@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Authenticated user private profile metadata isolated under private subcollection.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address.",
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "MedicinalPlant": {
+      "title": "MedicinalPlant",
+      "description": "Curated botanical and traditional medicinal plant catalog entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "commonName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "scientificName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2500
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "commonName",
+        "scientificName",
+        "family",
+        "category",
+        "description",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FavoritePlant": {
+      "title": "FavoritePlant",
+      "description": "A user's saved favorite medicinal plant reference.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "plantKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "commonName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "scientificName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "imageRef": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "plantKey",
+        "commonName",
+        "scientificName",
+        "family",
+        "category",
+        "imageRef",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlantIdentificationRecord": {
+      "title": "PlantIdentificationRecord",
+      "description": "Saved Gemini Vision medicinal plant identification result.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "commonName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "scientificName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["High", "Moderate", "Low", "Unclear"]
+        },
+        "confidenceScore": {
+          "type": "number"
+        },
+        "isUnclear": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "identifyingFeatures": {
+          "type": "array",
+          "description": "Observed morphological identification traits."
+        },
+        "medicinalParts": {
+          "type": "array",
+          "description": "Medicinally used plant parts."
+        },
+        "traditionalUses": {
+          "type": "array",
+          "description": "Traditional medicinal claims."
+        },
+        "phytochemicals": {
+          "type": "array",
+          "description": "Known active phytochemicals."
+        },
+        "scientificEvidence": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "safetyWarnings": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "toxicity": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "habitat": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "regionalNames": {
+          "type": "array",
+          "description": "Regional and local names."
+        },
+        "conservationStatus": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "commonName",
+        "scientificName",
+        "family",
+        "confidence",
+        "confidenceScore",
+        "isUnclear",
+        "description",
+        "identifyingFeatures",
+        "medicinalParts",
+        "traditionalUses",
+        "phytochemicals",
+        "scientificEvidence",
+        "safetyWarnings",
+        "toxicity",
+        "habitat",
+        "regionalNames",
+        "conservationStatus",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Owner-only private user profile document storing PII (email, displayName)."
+    },
+    "/plants/{plantId}": {
+      "schema": { "$ref": "#/entities/MedicinalPlant" },
+      "description": "Curated medicinal plant catalog entries readable by visitors and managed by admins."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/FavoritePlant" },
+      "description": "User-owned saved favorite medicinal plants."
+    },
+    "/users/{userId}/identifications/{identificationId}": {
+      "schema": { "$ref": "#/entities/PlantIdentificationRecord" },
+      "description": "User-owned plant identification history records."
+    }
+  }
+}
